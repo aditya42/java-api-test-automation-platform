@@ -1,8 +1,7 @@
 package sports;
 
-import au.com.dius.pact.consumer.dsl.PactDslWithProvider;
-import au.com.dius.pact.consumer.dsl.PactDslJsonBody;
-import au.com.dius.pact.core.model.RequestResponsePact;
+import au.com.dius.pact.consumer.dsl.PactBuilder;
+import au.com.dius.pact.core.model.V4Pact;
 import au.com.dius.pact.consumer.junit5.PactTestFor;
 import au.com.dius.pact.consumer.MockServer;
 import au.com.dius.pact.consumer.junit5.PactConsumerTestExt;
@@ -15,13 +14,15 @@ import static org.hamcrest.Matchers.equalTo;
 @ExtendWith(PactConsumerTestExt.class)
 class ContractTest {
  @Pact(provider = "score-provider", consumer = "score-client")
- RequestResponsePact scoreContract(PactDslWithProvider builder) {
-  return builder.uponReceiving("game lookup")
+ public V4Pact scoreContract(PactBuilder builder) {
+  return builder.usingLegacyDsl()
+    .uponReceiving("game lookup")
     .path("/games/g1").method("GET")
     .willRespondWith().status(200)
     .headers(java.util.Map.of("Content-Type","application/json"))
-    .body(new PactDslJsonBody().stringValue("id","g1").integerType("score",42).stringValue("status","LIVE"))
-    .toPact();
+    .body(new au.com.dius.pact.consumer.dsl.PactDslJsonBody()
+      .stringValue("id","g1").integerType("score",42).stringValue("status","LIVE"))
+    .toPact(V4Pact.class);
  }
  @Test @PactTestFor(pactMethod = "scoreContract")
  void consumerContract(MockServer mockServer) {
