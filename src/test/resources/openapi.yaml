@@ -1,0 +1,36 @@
+openapi: 3.0.3
+info:
+  title: Sports API
+  version: 1.0.0
+paths:
+  /games/{id}:
+    get:
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Game
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Game'
+        '404':
+          description: Not found
+components:
+  schemas:
+    Game:
+      type: object
+      required: [id, score, status]
+      properties:
+        id:
+          type: string
+        score:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum: [SCHEDULED, LIVE, FINAL]
