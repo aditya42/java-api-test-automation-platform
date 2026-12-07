@@ -1,14 +1,13 @@
 package sports;
-import au.com.dius.pact.consumer.ConsumerPactBuilder;
+import au.com.dius.pact.consumer.dsl.PactDslWithProvider;
 import au.com.dius.pact.consumer.MockProviderConfig;
-import au.com.dius.pact.consumer.ConsumerPactRunnerKt;
 import au.com.dius.pact.consumer.PactVerificationResult;
 import static org.testng.Assert.*;
 import org.testng.annotations.Test;
 import static io.restassured.RestAssured.given;
 public class ContractTest {
  @Test public void consumerContract(){
- var pact=ConsumerPactBuilder.consumer("score-client").hasPactWith("score-provider")
+ var pact=new PactDslWithProvider("score-provider", "score-client")
  .uponReceiving("game lookup").path("/games/g1").method("GET")
  .willRespondWith().status(200).headers(java.util.Map.of("Content-Type","application/json"))
  .body(ApiTest.GAME).toPact();
