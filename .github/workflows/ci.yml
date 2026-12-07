@@ -18,6 +18,9 @@ jobs:
           key: test-history-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: test-history-${{ github.ref_name }}-
       - run: mvn -B -Dmaven.wagon.http.retryHandler.count=3 verify
+      - name: Execute TestNG REST GraphQL and pattern tests
+        if: success()
+        run: mvn -B test -Dtest=ApiTest,PatternTest -Dsurefire.includeJUnit5Engines=none -Dsurefire.reportNameSuffix=testng
       - if: always()
         run: python3 tools/failure_analytics.py
       - if: always()
