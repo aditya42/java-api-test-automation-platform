@@ -1,5 +1,6 @@
 import json, pathlib, xml.etree.ElementTree as ET
 p=pathlib.Path("target")
+p.mkdir(parents=True,exist_ok=True)
 history=p/"history.json"
 runs=json.loads(history.read_text()) if history.exists() else []
 current={}
