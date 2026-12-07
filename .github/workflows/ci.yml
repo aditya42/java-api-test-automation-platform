@@ -12,7 +12,14 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - run: mvn -B verify
+      - uses: actions/cache@v4
+        with:
+          path: target/history.json
+          key: test-history-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: test-history-${{ github.ref_name }}-
+      - run: mvn -B -Dmaven.wagon.http.retryHandler.count=3 verify
+      - if: always()
+        run: python3 tools/failure_analytics.py
       - if: always()
         run: python3 tools/qualification.py
       - if: always()
@@ -24,3 +31,4 @@ jobs:
             target/allure-results/
             target/pacts/
             target/qualification.json
+            target/failure-analytics.json
