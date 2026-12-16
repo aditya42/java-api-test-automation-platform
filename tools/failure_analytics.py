@@ -44,6 +44,42 @@ def analyze(target, history, run_id):
     }
 
 
+def report_context(folder, full):
+    """Attach a small allowlist of reproducibility metadata to Allure."""
+    folder.mkdir(parents=True, exist_ok=True)
+    profile = "full" if full else "core"
+    revision = os.getenv("GITHUB_SHA", "local")
+    (folder / "environment.properties").write_text(
+        f"Profile={profile}\nRevision={revision}\nTest.engines=TestNG, JUnit 5\n"
+    )
+    executor = folder / "executor.json"
+    executor.unlink(missing_ok=True)
+    if os.getenv("GITHUB_ACTIONS") == "true":
+        project = os.environ["GITHUB_REPOSITORY"]
+        number = int(os.environ["GITHUB_RUN_NUMBER"])
+        url = (
+            os.environ["GITHUB_SERVER_URL"]
+            + "/"
+            + project
+            + "/actions/runs/"
+            + os.environ["GITHUB_RUN_ID"]
+        )
+        executor.write_text(
+            json.dumps(
+                {
+                    "name": "GitHub Actions",
+                    "type": "github",
+                    "buildOrder": number,
+                    "buildName": f"{project} #{number}",
+                    "buildUrl": url,
+                    "reportName": f"Enterprise API · {profile} · {revision[:8]}",
+                },
+                indent=2,
+            )
+            + "\n"
+        )
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--full", action="store_true")
@@ -57,6 +93,7 @@ if __name__ == "__main__":
     run = os.getenv("GITHUB_RUN_ID", stamp) + "-" + os.getenv("GITHUB_RUN_ATTEMPT", "1")
     data = analyze(target, cache / "history.json", run)
     (target / "failure-analytics.json").write_text(json.dumps(data, indent=2) + "\n")
+    report_context(target / "allure-results", args.full)
     if (cache / "allure-history").is_dir():
         copytree(
             cache / "allure-history",

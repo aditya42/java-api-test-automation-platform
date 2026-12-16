@@ -4,6 +4,12 @@
 
 **Can a sports client safely retry a score update when its network response is lost?** This Java 21 project tests the answer at the HTTP boundary, in a GraphQL subscription, through an event sink and in a PostgreSQL projection. It uses a synthetic sports service on loopback and disposable test infrastructure.
 
+## Verified example
+
+[GitHub Actions run 14](https://github.com/aditya42/java-api-test-automation-platform/actions/runs/49783417058) executed all 59 Java tests with zero failures, errors or skips. Its [saved qualification record](docs/verified-run-14.json) lists each class and the exact revision. The same run passed all 12 checks of the gate itself. Open the workflow badge above for the latest status.
+
+In a separate negative control, changing the HTTP provider's game status from `LIVE` to `FINAL` left the Pact consumer green and failed the provider at `$.status`. Running the full gate on core-only evidence also returned `NO_GO` and named both missing Docker tests.
+
 ## Run the local suite
 
 Use JDK 21, Maven 3.9 and Python 3.11 or newer. Maven downloads dependencies on first use. No account, access token or database is required.

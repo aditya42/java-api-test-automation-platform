@@ -1,0 +1,29 @@
+{
+  "decision": "GO",
+  "scope": "full sports API rehearsal",
+  "release_eligible": true,
+  "revision": "528145d084aafc250b9f5e7644501b586600acda",
+  "tests": 59,
+  "expected_tests": 59,
+  "passed": 59,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "by_class": {
+    "sports.ApiTest": 8,
+    "sports.ContractTest": 1,
+    "sports.EventLabIT": 1,
+    "sports.GraphWorkflowTest": 6,
+    "sports.InteractionTest": 3,
+    "sports.PatternTest": 23,
+    "sports.ProviderIT": 1,
+    "sports.PublishedPactLabIT": 1,
+    "sports.ResilienceTest": 4,
+    "sports.RestWorkflowTest": 11
+  },
+  "missing": [],
+  "duplicates": [],
+  "unexpected": [],
+  "wrong_engine": [],
+  "issues": []
+}
