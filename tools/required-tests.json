@@ -1,0 +1,87 @@
+{
+  "failsafe": {
+    "sports.ContractTest": [
+      "consumerContract"
+    ],
+    "sports.ProviderIT": [
+      "verifyProvider"
+    ]
+  },
+  "lab": {
+    "sports.EventLabIT": [
+      "scoreEventReconcilesWithDatabase"
+    ],
+    "sports.PublishedPactLabIT": [
+      "verifyFromBroker"
+    ]
+  },
+  "surefire": {
+    "sports.ApiTest": [
+      "eventualConsistency",
+      "graphCrossService",
+      "graphInvalidField",
+      "graphUpstreamFailure",
+      "missingGame",
+      "openApiContract",
+      "restSchema",
+      "upstreamUnavailable"
+    ],
+    "sports.GraphWorkflowTest": [
+      "invalidAndConflictingMutationsLeaveStateIntact",
+      "mutationVisibleOverRest",
+      "partialErrorsPreserveOtherAliases",
+      "removingScoreIsBreaking",
+      "schemaIsBackwardCompatible",
+      "subscriptionDeliversMutationsInOrder"
+    ],
+    "sports.InteractionTest": [
+      "captureScoreTransitionOnce",
+      "failedDeliveryDoesNotCommitOrConsumeKey",
+      "rejectBeforeSideEffects"
+    ],
+    "sports.PatternTest": [
+      "abstractFactory",
+      "adapter",
+      "bridge",
+      "builder",
+      "chain",
+      "command",
+      "composite",
+      "decorator",
+      "facade",
+      "factoryMethod",
+      "flyweight",
+      "interpreter",
+      "iterator",
+      "mediator",
+      "memento",
+      "observer",
+      "prototype",
+      "proxy",
+      "singleton",
+      "state",
+      "strategy",
+      "template",
+      "visitor"
+    ],
+    "sports.ResilienceTest": [
+      "circuitOpensAndRejectsWithoutNetworkCall",
+      "neverRetryClientErrors",
+      "retryTransientThenRecover",
+      "timeoutHasBoundedRetries"
+    ],
+    "sports.RestWorkflowTest": [
+      "accessTokenRenewal",
+      "clientCredentials",
+      "concurrentDuplicateWrites",
+      "conflictingReplay",
+      "invalidClientRejected",
+      "invalidCommandsNeverPublish",
+      "invalidCursorAndLimits",
+      "missingBearerChallenged",
+      "paginationEndsWithoutGapsOrDuplicates",
+      "readScopeCannotWrite",
+      "replayReturnsOriginalResult"
+    ]
+  }
+}

@@ -2,36 +2,73 @@ name: API quality gates
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   test:
+    name: REST, GraphQL, Pact and event qualification
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PACT_DO_NOT_TRACK: "true"
+      ALLURE_NO_ANALYTICS: "1"
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: "21"
           cache: maven
-      - uses: actions/cache@v4
+      - uses: actions/setup-python@v5
         with:
-          path: target/history.json
-          key: test-history-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: test-history-${{ github.ref_name }}-
-      - run: mvn -B -Dmaven.wagon.http.retryHandler.count=3 verify
-      - name: Execute TestNG REST GraphQL and pattern tests
-        if: success()
-        run: mvn -B test -Dtest=ApiTest,PatternTest -Dsurefire.includeJUnit5Engines=none -Dsurefire.reportNameSuffix=testng
-      - if: always()
-        run: python3 tools/failure_analytics.py
-      - if: always()
-        run: python3 tools/qualification.py
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/cache/restore@v4
+        with:
+          path: .quality-cache/full
+          key: api-history-v2-${{ github.ref }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: api-history-v2-${{ github.ref }}-
+      - name: Test release gate failure modes
+        run: python3 -m unittest discover -s tools -v
+      - name: Execute all Java suites
+        id: build
+        run: mvn -B -ntp -Pfull clean verify
+      - name: Build Allure trends and sanitized failure analytics
+        if: always() && steps.build.outcome != 'skipped'
+        run: bash tools/report.sh --full
+      - name: Require every expected test and a successful build
+        if: always()
+        env:
+          BUILD_STATUS: ${{ job.status }}
+          JAVA_STATUS: ${{ steps.build.outcome }}
+        run: |
+          if [[ "$BUILD_STATUS" == success && "$JAVA_STATUS" == success ]]; then
+            python3 tools/qualification.py --full
+          else
+            python3 tools/qualification.py --full --build-failed
+          fi
+      - name: Keep trend data including unsuccessful runs
+        if: always() && hashFiles('.quality-cache/full/history.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .quality-cache/full
+          key: api-history-v2-${{ github.ref }}-${{ github.run_id }}-${{ github.run_attempt }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: quality-evidence
+          retention-days: 14
+          if-no-files-found: error
           path: |
-            target/surefire-reports/
+            target/surefire-reports/TEST-*.xml
+            target/failsafe-reports/TEST-*.xml
             target/allure-results/
+            target/standalone/index.html
             target/pacts/
             target/qualification.json
             target/failure-analytics.json

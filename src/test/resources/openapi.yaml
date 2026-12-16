@@ -1,36 +1,126 @@
 openapi: 3.0.3
 info:
-  title: Sports API
-  version: 1.0.0
+  title: Synthetic sports fixture
+  version: 1.1.0
 paths:
-  /games/{id}:
+  /oauth/token:
+    post:
+      operationId: issueToken
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [client_id, client_secret, grant_type, scope]
+              properties:
+                client_id: {type: string}
+                client_secret: {type: string}
+                scope: {type: string, enum: [read, write]}
+                grant_type: {type: string, enum: [client_credentials]}
+      responses:
+        '200': {description: Temporary local bearer token}
+        '400': {description: Invalid grant or scope}
+        '401': {description: Client rejected}
+  /games:
     get:
+      operationId: listGames
+      security:
+        - oauth: [read]
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+        - name: limit
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 5, default: 2}
+        - name: cursor
+          in: query
+          schema: {type: string}
       responses:
         '200':
-          description: Game
+          description: A page of games
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Game'
-        '404':
-          description: Not found
+                type: object
+                required: [items, nextCursor]
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: '#/components/schemas/Game'}
+                  nextCursor: {type: string, nullable: true}
+        '400': {description: Invalid page}
+        '401': {description: Token required}
+        '403': {description: Insufficient scope}
+  /games/{id}:
+    get:
+      operationId: getGame
+      parameters:
+        - $ref: '#/components/parameters/gameId'
+      responses:
+        '200':
+          description: The requested game
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Game'}
+        '404': {description: Unknown game}
+  /games/{id}/score:
+    post:
+      operationId: setScore
+      security:
+        - oauth: [write]
+      parameters:
+        - $ref: '#/components/parameters/gameId'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: {type: string, minLength: 1, maxLength: 80}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [score]
+              additionalProperties: false
+              properties:
+                score: {type: integer, minimum: 0, maximum: 999}
+      responses:
+        '200':
+          description: Accepted or replayed update
+          headers:
+            Idempotent-Replay:
+              schema: {type: boolean}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Game'}
+        '400': {description: Invalid command}
+        '401': {description: Token required}
+        '403': {description: Insufficient scope}
+        '404': {description: Unknown game}
+        '409': {description: Key already used for another command}
+        '415': {description: JSON required}
+        '503': {description: Event sink unavailable}
 components:
+  securitySchemes:
+    oauth:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: /oauth/token
+          scopes:
+            read: List games
+            write: Record a score
+  parameters:
+    gameId:
+      name: id
+      in: path
+      required: true
+      schema: {type: string}
   schemas:
     Game:
       type: object
       required: [id, score, status]
+      additionalProperties: false
       properties:
-        id:
-          type: string
-        score:
-          type: integer
-          minimum: 0
-        status:
-          type: string
-          enum: [SCHEDULED, LIVE, FINAL]
+        id: {type: string}
+        score: {type: integer, minimum: 0, maximum: 999}
+        status: {type: string, enum: [SCHEDULED, LIVE, FINAL]}

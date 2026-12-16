@@ -1,3 +1,9 @@
 target/
 .idea/
 *.iml
+.quality-cache/
+allure-results/
+*.log
+.env
+__pycache__/
+.DS_Store

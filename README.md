@@ -1,5 +1,86 @@
-# Java API Test Automation Platform
+# Enterprise API Test Automation Platform
 
-Java 21, Maven, TestNG, REST Assured, GraphQL Java, WireMock, Awaitility and Allure. Synthetic sports domain; no Apple APIs.
+[![API quality gates](https://github.com/aditya42/java-api-test-automation-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/aditya42/java-api-test-automation-platform/actions/workflows/ci.yml)
 
-Run `mvn verify`, `python3 tools/qualification.py`, and `python3 tools/failure_analytics.py`. CI uploads raw Allure results, XML reports and quality evidence. GraphQL executes in-process and calls a virtual REST provider. OpenAPI parsing and JSON schema checks are separate. PatternTest contains 23 independent reference examples, not all integrated into the API client. ContractTest exercises a Pact consumer mock; independent provider verification remains required. Historical mixed outcomes are candidates for investigation, not confirmed flakes. CI must pass before claiming verified execution.
+**Can a sports client safely retry a score update when its network response is lost?** This Java 21 project tests the answer at the HTTP boundary, in a GraphQL subscription, through an event sink and in a PostgreSQL projection. It uses a synthetic sports service on loopback and disposable test infrastructure.
+
+## Run the local suite
+
+Use JDK 21, Maven 3.9 and Python 3.11 or newer. Maven downloads dependencies on first use. No account, access token or database is required.
+
+```sh
+git clone https://github.com/aditya42/java-api-test-automation-platform.git
+cd java-api-test-automation-platform
+mvn -B clean verify
+python3 -m unittest discover -s tools -v
+python3 tools/qualification.py
+```
+
+A complete local run produces **CORE_PASS** with 57 Java tests. The Python command separately runs 12 tests of the decision logic. The local suite has no release authority.
+
+To see the history and failure report, install Node.js 22 with npm or Allure CLI 2.34.1. The script uses a local Allure CLI when available and otherwise runs the pinned package with npx.
+
+```sh
+bash tools/report.sh
+open target/standalone/index.html
+```
+
+On systems without the macOS `open` command, open the HTML file in a browser. Run a second clean build and generate the report again to populate the trend. The cache lives outside Maven's `target` directory.
+
+## Run the full rehearsal
+
+Start a Docker-compatible daemon with access to the PostgreSQL, Kafka and Pact Broker images. Testcontainers creates the stores and broker and removes them after the run.
+
+```sh
+mvn -B -Pfull clean verify
+bash tools/report.sh --full
+python3 tools/qualification.py --full
+```
+
+The full gate requires 59 distinct Java tests from ten classes. **GO** is a decision about the synthetic reference suite. It does not deploy an application. **NO_GO** identifies missing methods, duplicate results, wrong engines, failures, skips or inconsistent evidence.
+
+## Test inventory
+
+| Test class | Tests | What is exercised |
+| --- | ---: | --- |
+| ApiTest | 8 | REST Assured, OpenAPI, JSON Schema, GraphQL to WireMock, negative responses and Awaitility |
+| RestWorkflowTest | 11 | OAuth client credentials fixture, token renewal, permissions, pagination, replay, concurrent commands and invalid input |
+| GraphWorkflowTest | 6 | Mutation to REST consistency, subscription order and deduplication, partial errors, schema compatibility and a breaking change control |
+| InteractionTest | 3 | Mockito argument capture, side-effect prevention and retry after delivery failure |
+| ResilienceTest | 4 | WireMock scenarios, HTTP deadlines, bounded retries and a Resilience4j circuit breaker |
+| PatternTest | 23 | Isolated teaching examples of software design patterns |
+| ContractTest | 1 | Pact V4 consumer interaction |
+| ProviderIT | 1 | Independent HTTP verification of the consumer pact |
+| EventLabIT | 1 | Full profile. REST to Kafka, idempotent PostgreSQL write and REST read-back |
+| PublishedPactLabIT | 1 | Full profile. Publish and verify the contract through an isolated Pact Broker |
+
+The 23 pattern examples are counted separately from the 36 service, contract and integration tests in the full run. The [expected method inventory](tools/required-tests.json) is checked in. Review it alongside test changes.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  A["Maven clean verify"] --> B["Surefire · TestNG"]
+  A --> C["Failsafe · JUnit 5"]
+  B --> D["REST, GraphQL and resilience"]
+  B --> E["Mockito and pattern tests"]
+  C --> F["Pact consumer and provider"]
+  C --> G["Full profile · Kafka and PostgreSQL"]
+  F --> H["Full profile · Pact Broker"]
+  D --> I["Per-test XML and Allure results"]
+  E --> I
+  F --> I
+  G --> I
+  H --> I
+  I --> J["Qualification and failure history"]
+```
+
+Surefire explicitly selects the TestNG provider. Failsafe explicitly selects JUnit Platform, runs the consumer before the two provider checks and fails the build at verify if integration checks fail. Use `clean verify` to clear stale evidence. A bare `mvn test` runs only the TestNG phase.
+
+## Review the CI result
+
+Open [GitHub Actions](https://github.com/aditya42/java-api-test-automation-platform/actions/workflows/ci.yml) and download **quality-evidence** from a run. Review `qualification.json` first. Open `standalone/index.html` for per-test timing and history. The artifact also includes XML, raw Allure results, a generated Pact V4 document and `failure-analytics.json`.
+
+The gate reads individual test cases from Surefire and Failsafe even when TestNG groups them under one suite. It compares their identities with the expected list and passing Allure results. Skips, hidden retries and failed prerequisites block qualification. Mixed outcomes over the most recent 20 observations are leads for investigation. Changes to code, dependencies or fixtures can also cause mixed outcomes.
+
+See [the engineering walkthrough](docs/engineering.md) for example failures, operational limits and extension points.

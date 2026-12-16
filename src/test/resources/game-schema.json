@@ -1,1 +1,11 @@
-{"$schema":"http://json-schema.org/draft-04/schema#","type":"object","required":["id","score","status"],"properties":{"id":{"type":"string"},"score":{"type":"integer","minimum":0},"status":{"enum":["SCHEDULED","LIVE","FINAL"]}},"additionalProperties":false}
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "required": ["id", "score", "status"],
+  "properties": {
+    "id": {"type": "string"},
+    "score": {"type": "integer", "minimum": 0, "maximum": 999},
+    "status": {"enum": ["SCHEDULED", "LIVE", "FINAL"]}
+  },
+  "additionalProperties": false
+}

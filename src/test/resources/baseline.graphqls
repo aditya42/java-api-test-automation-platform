@@ -1,0 +1,8 @@
+type Query {
+  game(id: ID!): Game
+}
+type Game {
+  id: ID!
+  score: Int!
+  status: String!
+}

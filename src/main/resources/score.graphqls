@@ -1,0 +1,18 @@
+type Query {
+  game(id: ID!): Game
+  games: [Game!]!
+}
+
+type Game {
+  id: ID!
+  score: Int!
+  status: String!
+}
+
+type Mutation {
+  setScore(id: ID!, score: Int!, key: ID!): Game
+}
+
+type Subscription {
+  scoreChanged: Game!
+}
