@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package sports.v1;
+option java_package = "sports.grpc";
+option java_multiple_files = true;
+option java_outer_classname = "ScoresProto";
+
+service Scores {
+  rpc GetScore(GameRequest) returns (Score);
+  rpc WatchScores(GameRequest) returns (stream Score);
+}
+
+message GameRequest {
+  string game_id = 1;
+}
+
+message Score {
+  string game_id = 1;
+  uint32 home = 2;
+  uint32 away = 3;
+  uint64 revision = 4;
+}

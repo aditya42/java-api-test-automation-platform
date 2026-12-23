@@ -22,7 +22,9 @@ python3 -m unittest discover -s tools -v
 python3 tools/qualification.py
 ```
 
-A complete local run produces **CORE_PASS** with 62 Java tests. The Python command separately runs 12 tests of the decision logic. The local suite has no release authority.
+
+A complete local run produces **CORE_PASS** with 63 Java tests. The Python command separately runs 12 tests of the decision logic. The local suite has no release authority.
+
 
 To see the history and failure report, install Node.js 22 with npm or Allure CLI 2.34.1. The script uses a local Allure CLI when available and otherwise runs the pinned package with npx.
 
@@ -35,15 +37,12 @@ On systems without the macOS `open` command, open the HTML file in a browser. Ru
 
 ## Run the gRPC tests
 
-Run `mvn -B clean test -Dtest=GrpcWorkflowTest` for the five transport tests alone.
-Maven generates Java messages and stubs from [score.proto](src/test/proto/score.proto).
-Each test starts a plaintext Netty server on a temporary loopback port backed by a fresh
-`Scoreboard`. The client uses a five-second deadline per RPC. No external server is needed.
+```sh
+mvn -B clean test-compile failsafe:integration-test failsafe:verify -Dit.test=GrpcScoreIT
+```
 
-`UpdateScore` returns the original receipt on retry without publishing another event.
-A conflicting key returns `ALREADY_EXISTS`, an unknown game returns `NOT_FOUND`,
-and an omitted or invalid score returns `INVALID_ARGUMENT`. An explicit zero is valid.
-`ListScores` streams a finite snapshot in game order. Use the complete suite for qualification.
+Maven generates Java messages and stubs from [scores.proto](src/test/proto/scores.proto).
+[GrpcScoreIT](src/test/java/sports/GrpcScoreIT.java) starts a synthetic Netty server on an ephemeral loopback port and uses plaintext HTTP/2. The fixture has its own score history, independent of the REST service. The tests check that the last streamed revision matches the unary snapshot, distinguish a failed stream from normal completion, and reuse the channel after a deadline expires. A focused run produces partial evidence. Run the complete suite for qualification.
 
 ## Run the full rehearsal
 
@@ -55,7 +54,7 @@ bash tools/report.sh --full
 python3 tools/qualification.py --full
 ```
 
-The full gate requires 64 distinct Java tests from eleven classes. **GO** is a decision about the synthetic reference suite. It does not deploy an application. **NO_GO** identifies missing methods, duplicate results, wrong engines, failures, skips or inconsistent evidence.
+The full gate requires 65 distinct Java tests from eleven classes. **GO** is a decision about the synthetic reference suite. It does not deploy an application. **NO_GO** identifies missing methods, duplicate results, wrong engines, failures, skips or inconsistent evidence.
 
 ## Test inventory
 
@@ -69,11 +68,12 @@ The full gate requires 64 distinct Java tests from eleven classes. **GO** is a d
 | ResilienceTest | 4 | WireMock scenarios, HTTP deadlines, bounded retries and a Resilience4j circuit breaker |
 | PatternTest | 23 | Isolated teaching examples of software design patterns |
 | ContractTest | 1 | Pact V4 consumer interaction |
+| GrpcScoreIT | 6 | Unary and server-streaming RPCs, status codes, deadlines and channel reuse |
 | ProviderIT | 1 | Independent HTTP verification of the consumer pact |
 | EventLabIT | 1 | Full profile. REST to Kafka, idempotent PostgreSQL write and REST read-back |
 | PublishedPactLabIT | 1 | Full profile. Publish and verify the contract through an isolated Pact Broker |
 
-The 23 pattern examples are counted separately from the 41 service, contract and integration tests in the full run. The [expected method inventory](tools/required-tests.json) is checked in. Review it alongside test changes.
+The 23 pattern examples are counted separately from the 42 service, contract and integration tests in the full run. The [expected method inventory](tools/required-tests.json) is checked in. Review it alongside test changes.
 
 ## Architecture
 

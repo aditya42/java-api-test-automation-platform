@@ -5,6 +5,14 @@
     ],
     "sports.ProviderIT": [
       "verifyProvider"
+    ],
+    "sports.GrpcScoreIT": [
+      "boundsStalledCallAndReusesChannel",
+      "propagatesStreamFailureAfterFirstUpdate",
+      "rejectsBlankGameId",
+      "reportsMissingGame",
+      "returnsLatestScore",
+      "streamsInOrderAndCompletes"
     ]
   },
   "lab": {
