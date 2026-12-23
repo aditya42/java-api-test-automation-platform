@@ -2,7 +2,7 @@
 
 [![API quality gates](https://github.com/aditya42/java-api-test-automation-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/aditya42/java-api-test-automation-platform/actions/workflows/ci.yml)
 
-**Can a sports client safely retry a score update when its network response is lost?** This Java 21 project tests the answer at the HTTP boundary, in a GraphQL subscription, through an event sink and in a PostgreSQL projection. It uses a synthetic sports service on loopback and disposable test infrastructure.
+**Can a sports client safely retry a score update when its network response is lost?** This Java 21 project tests the answer at the HTTP boundary, over gRPC, in a GraphQL subscription, through an event sink and in a PostgreSQL projection. It uses a synthetic sports service on loopback and disposable test infrastructure.
 
 ## Verified example
 
@@ -22,7 +22,7 @@ python3 -m unittest discover -s tools -v
 python3 tools/qualification.py
 ```
 
-A complete local run produces **CORE_PASS** with 57 Java tests. The Python command separately runs 12 tests of the decision logic. The local suite has no release authority.
+A complete local run produces **CORE_PASS** with 62 Java tests. The Python command separately runs 12 tests of the decision logic. The local suite has no release authority.
 
 To see the history and failure report, install Node.js 22 with npm or Allure CLI 2.34.1. The script uses a local Allure CLI when available and otherwise runs the pinned package with npx.
 
@@ -32,6 +32,18 @@ open target/standalone/index.html
 ```
 
 On systems without the macOS `open` command, open the HTML file in a browser. Run a second clean build and generate the report again to populate the trend. The cache lives outside Maven's `target` directory.
+
+## Run the gRPC tests
+
+Run `mvn -B clean test -Dtest=GrpcWorkflowTest` for the five transport tests alone.
+Maven generates Java messages and stubs from [score.proto](src/test/proto/score.proto).
+Each test starts a plaintext Netty server on a temporary loopback port backed by a fresh
+`Scoreboard`. The client uses a five-second deadline per RPC. No external server is needed.
+
+`UpdateScore` returns the original receipt on retry without publishing another event.
+A conflicting key returns `ALREADY_EXISTS`, an unknown game returns `NOT_FOUND`,
+and an omitted or invalid score returns `INVALID_ARGUMENT`. An explicit zero is valid.
+`ListScores` streams a finite snapshot in game order. Use the complete suite for qualification.
 
 ## Run the full rehearsal
 
@@ -43,7 +55,7 @@ bash tools/report.sh --full
 python3 tools/qualification.py --full
 ```
 
-The full gate requires 59 distinct Java tests from ten classes. **GO** is a decision about the synthetic reference suite. It does not deploy an application. **NO_GO** identifies missing methods, duplicate results, wrong engines, failures, skips or inconsistent evidence.
+The full gate requires 64 distinct Java tests from eleven classes. **GO** is a decision about the synthetic reference suite. It does not deploy an application. **NO_GO** identifies missing methods, duplicate results, wrong engines, failures, skips or inconsistent evidence.
 
 ## Test inventory
 
@@ -52,6 +64,7 @@ The full gate requires 59 distinct Java tests from ten classes. **GO** is a deci
 | ApiTest | 8 | REST Assured, OpenAPI, JSON Schema, GraphQL to WireMock, negative responses and Awaitility |
 | RestWorkflowTest | 11 | OAuth client credentials fixture, token renewal, permissions, pagination, replay, concurrent commands and invalid input |
 | GraphWorkflowTest | 6 | Mutation to REST consistency, subscription order and deduplication, partial errors, schema compatibility and a breaking change control |
+| GrpcWorkflowTest | 5 | Unary score updates, idempotency, status codes, optional field presence and ordered server streaming |
 | InteractionTest | 3 | Mockito argument capture, side-effect prevention and retry after delivery failure |
 | ResilienceTest | 4 | WireMock scenarios, HTTP deadlines, bounded retries and a Resilience4j circuit breaker |
 | PatternTest | 23 | Isolated teaching examples of software design patterns |
@@ -60,7 +73,7 @@ The full gate requires 59 distinct Java tests from ten classes. **GO** is a deci
 | EventLabIT | 1 | Full profile. REST to Kafka, idempotent PostgreSQL write and REST read-back |
 | PublishedPactLabIT | 1 | Full profile. Publish and verify the contract through an isolated Pact Broker |
 
-The 23 pattern examples are counted separately from the 36 service, contract and integration tests in the full run. The [expected method inventory](tools/required-tests.json) is checked in. Review it alongside test changes.
+The 23 pattern examples are counted separately from the 41 service, contract and integration tests in the full run. The [expected method inventory](tools/required-tests.json) is checked in. Review it alongside test changes.
 
 ## Architecture
 

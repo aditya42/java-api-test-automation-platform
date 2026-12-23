@@ -1,0 +1,30 @@
+syntax = "proto3";
+package sports.v1;
+
+option java_package = "sports.grpc";
+option java_outer_classname = "ScoreApi";
+
+service Scores {
+  rpc UpdateScore (ScoreCommand) returns (Receipt);
+  // A finite, ordered snapshot of all games at the start of the call.
+  rpc ListScores (ListRequest) returns (stream Game);
+}
+
+message ListRequest {}
+
+message ScoreCommand {
+  string game_id = 1;
+  optional int32 score = 2;
+  string key = 3;
+}
+
+message Game {
+  string id = 1;
+  int32 score = 2;
+  string status = 3;
+}
+
+message Receipt {
+  Game game = 1;
+  bool replayed = 2;
+}
