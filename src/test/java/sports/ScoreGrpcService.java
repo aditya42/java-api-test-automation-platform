@@ -2,8 +2,8 @@ package sports;
 
 import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
-import sports.grpc.ScoreApi.*;
-import sports.grpc.ScoresGrpc;
+import sports.grpc.workflow.ScoreApi.*;
+import sports.grpc.workflow.ScoresGrpc;
 
 final class ScoreGrpcService extends ScoresGrpc.ScoresImplBase {
   private final Scoreboard board;

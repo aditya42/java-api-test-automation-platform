@@ -62,8 +62,9 @@ class GateTests(unittest.TestCase):
         return qualify(self.root, full=True)
 
     def test_grouped_suites_and_template_parameters(self):
-        self.assertEqual(self.decision()["decision"], "GO")
-        self.assertEqual(self.decision()["tests"], 65)
+        result = self.decision()
+        self.assertEqual(result["decision"], "GO")
+        self.assertEqual(result["tests"], len(required(full=True)))
 
     def test_core_cannot_authorize_release(self):
         for file in self.allure.iterdir():

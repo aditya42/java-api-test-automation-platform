@@ -23,7 +23,7 @@ python3 tools/qualification.py
 ```
 
 
-A complete local run produces **CORE_PASS** with 63 Java tests. The Python command separately runs 12 tests of the decision logic. The local suite has no release authority.
+A complete local run produces **CORE_PASS** with 68 Java tests. The Python command separately runs 12 tests of the decision logic. The local suite has no release authority.
 
 
 To see the history and failure report, install Node.js 22 with npm or Allure CLI 2.34.1. The script uses a local Allure CLI when available and otherwise runs the pinned package with npx.
@@ -54,7 +54,7 @@ bash tools/report.sh --full
 python3 tools/qualification.py --full
 ```
 
-The full gate requires 65 distinct Java tests from eleven classes. **GO** is a decision about the synthetic reference suite. It does not deploy an application. **NO_GO** identifies missing methods, duplicate results, wrong engines, failures, skips or inconsistent evidence.
+The full gate requires 70 distinct Java tests from twelve classes. **GO** is a decision about the synthetic reference suite. It does not deploy an application. **NO_GO** identifies missing methods, duplicate results, wrong engines, failures, skips or inconsistent evidence.
 
 ## Test inventory
 

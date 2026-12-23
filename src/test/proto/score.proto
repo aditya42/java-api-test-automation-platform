@@ -1,7 +1,7 @@
 syntax = "proto3";
-package sports.v1;
+package sports.workflow.v1;
 
-option java_package = "sports.grpc";
+option java_package = "sports.grpc.workflow";
 option java_outer_classname = "ScoreApi";
 
 service Scores {
