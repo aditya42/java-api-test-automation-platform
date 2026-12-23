@@ -42,6 +42,13 @@
       "schemaIsBackwardCompatible",
       "subscriptionDeliversMutationsInOrder"
     ],
+    "sports.GrpcWorkflowTest": [
+      "conflictingKeyPreservesScore",
+      "missingGameDoesNotConsumeKey",
+      "omittedScoreDiffersFromZero",
+      "retryPublishesOnce",
+      "streamReturnsOrderedSnapshot"
+    ],
     "sports.InteractionTest": [
       "captureScoreTransitionOnce",
       "failedDeliveryDoesNotCommitOrConsumeKey",

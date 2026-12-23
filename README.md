@@ -2,7 +2,7 @@
 
 [![API quality gates](https://github.com/aditya42/java-api-test-automation-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/aditya42/java-api-test-automation-platform/actions/workflows/ci.yml)
 
-**Can a sports client safely retry a score update when its network response is lost?** This Java 21 project tests the answer at the HTTP boundary, in a GraphQL subscription, through an event sink and in a PostgreSQL projection. It uses a synthetic sports service on loopback and disposable test infrastructure.
+**Can a sports client safely retry a score update when its network response is lost?** This Java 21 project tests the answer at the HTTP boundary, over gRPC, in a GraphQL subscription, through an event sink and in a PostgreSQL projection. It uses a synthetic sports service on loopback and disposable test infrastructure.
 
 ## Verified example
 
@@ -22,7 +22,9 @@ python3 -m unittest discover -s tools -v
 python3 tools/qualification.py
 ```
 
-A complete local run produces **CORE_PASS** with 63 Java tests. The Python command separately runs 12 tests of the decision logic. The local suite has no release authority.
+
+A complete local run produces **CORE_PASS** with 68 Java tests. The Python command separately runs 12 tests of the decision logic. The local suite has no release authority.
+
 
 To see the history and failure report, install Node.js 22 with npm or Allure CLI 2.34.1. The script uses a local Allure CLI when available and otherwise runs the pinned package with npx.
 
@@ -52,7 +54,7 @@ bash tools/report.sh --full
 python3 tools/qualification.py --full
 ```
 
-The full gate requires 65 distinct Java tests from eleven classes. **GO** is a decision about the synthetic reference suite. It does not deploy an application. **NO_GO** identifies missing methods, duplicate results, wrong engines, failures, skips or inconsistent evidence.
+The full gate requires 70 distinct Java tests from twelve classes. **GO** is a decision about the synthetic reference suite. It does not deploy an application. **NO_GO** identifies missing methods, duplicate results, wrong engines, failures, skips or inconsistent evidence.
 
 ## Test inventory
 
@@ -61,6 +63,7 @@ The full gate requires 65 distinct Java tests from eleven classes. **GO** is a d
 | ApiTest | 8 | REST Assured, OpenAPI, JSON Schema, GraphQL to WireMock, negative responses and Awaitility |
 | RestWorkflowTest | 11 | OAuth client credentials fixture, token renewal, permissions, pagination, replay, concurrent commands and invalid input |
 | GraphWorkflowTest | 6 | Mutation to REST consistency, subscription order and deduplication, partial errors, schema compatibility and a breaking change control |
+| GrpcWorkflowTest | 5 | Unary score updates, idempotency, status codes, optional field presence and ordered server streaming |
 | InteractionTest | 3 | Mockito argument capture, side-effect prevention and retry after delivery failure |
 | ResilienceTest | 4 | WireMock scenarios, HTTP deadlines, bounded retries and a Resilience4j circuit breaker |
 | PatternTest | 23 | Isolated teaching examples of software design patterns |
