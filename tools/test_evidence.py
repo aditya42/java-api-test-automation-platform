@@ -63,7 +63,7 @@ class GateTests(unittest.TestCase):
 
     def test_grouped_suites_and_template_parameters(self):
         self.assertEqual(self.decision()["decision"], "GO")
-        self.assertEqual(self.decision()["tests"], 59)
+        self.assertEqual(self.decision()["tests"], 65)
 
     def test_core_cannot_authorize_release(self):
         for file in self.allure.iterdir():
